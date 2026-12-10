@@ -922,6 +922,21 @@ class PacketEdgeCaseTests(unittest.TestCase):
         self.assertEqual(pkt[64], [b'\x01\x00\x00\x03'])
         self.assertEqual(pkt[81], [b'\x02vlan'])
 
+    def testTaggedIntegerOutOfRange(self):
+        # RFC 2868 section 3: the tag replaces the first octet, so a tagged
+        # integer has three octets; larger values were silently truncated
+        dictionary = Dictionary(StringIO(
+            'ATTRIBUTE Tunnel-Type 64 integer has_tag\n'))
+        pkt = packet.Packet(dict=dictionary)
+        for key in ('Tunnel-Type', 'Tunnel-Type:1'):
+            self.assertRaises(ValueError, pkt.__setitem__, key, 0x1000000)
+            self.assertRaises(ValueError, pkt.AddAttribute, key, 0x2000005)
+        self.assertNotIn(64, pkt)
+        pkt['Tunnel-Type:1'] = 0xFFFFFF
+        pkt.AddAttribute('Tunnel-Type', 0xFFFFFF)
+        self.assertEqual(pkt[64], [b'\x01\xff\xff\xff', b'\x00\xff\xff\xff'])
+        self.assertEqual(pkt['Tunnel-Type'], [0xFFFFFF, 0xFFFFFF])
+
     def tagged_dictionary(self):
         return Dictionary(StringIO(
             'ATTRIBUTE Tunnel-Type 64 integer has_tag\n'

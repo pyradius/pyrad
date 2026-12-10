@@ -373,13 +373,21 @@ class Packet(OrderedDict):
         elif attr.has_tag and attr.encrypt == 2:
             # RFC 2868 section 3.5: the tag of Tunnel-Password is not optional
             tag = b'\x00'
+        encoded = [self._EncodeValue(attr, v) for v in values]
+        if attr.has_tag and attr.type == "integer" and attr.encrypt != 2:
+            # RFC 2868 section 3: the tag replaces the first octet, the
+            # value has three octets
+            for (value, v) in zip(values, encoded):
+                if v[0]:
+                    raise ValueError('Value %r of tagged attribute %s is out '
+                                     'of range (0..16777215)'
+                                     % (value, attr.name))
         if tag:
             if attr.type == "integer":
-                return (key, [tag + self._EncodeValue(attr, v)[1:] for v in values])
+                return (key, [tag + v[1:] for v in encoded])
             else:
-                return (key, [tag + self._EncodeValue(attr, v) for v in values])
+                return (key, [tag + v for v in encoded])
         else:
-            encoded = [self._EncodeValue(attr, v) for v in values]
             if attr.has_tag and attr.type != 'integer':
                 # RFC 2868 section 3: a first octet up to 0x1F is read as
                 # tag, so such a value gets the tag 0

@@ -11,6 +11,12 @@ Unreleased
 * The sdist and the wheel include the test dictionaries of
   ``pyrad/tests/data``, so the bundled tests run from an installed package
   or an unpacked sdist.
+* Values of tagged integer attributes (e.g. Tunnel-Type) above 16777215
+  raise ValueError instead of being silently truncated to three octets
+  (RFC 2868 section 3) or, without a tag, read back with the high octet
+  as tag. Code that set the tag through the high octet
+  (``pkt['Tunnel-Type'] = 0x0100000D``) has to use
+  ``pkt['Tunnel-Type:1'] = 13``.
 
 2.6.0 - Oct 18, 2026
 --------------------
