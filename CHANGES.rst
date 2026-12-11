@@ -11,6 +11,9 @@ Unreleased
 * The sdist and the wheel include the test dictionaries of
   ``pyrad/tests/data``, so the bundled tests run from an installed package
   or an unpacked sdist.
+* ``Packet.DecodePacket`` raises ``PacketError`` when an attribute's
+  Length field runs past the end of the packet. It used to return a
+  shortened value.
 
 2.6.0 - Oct 18, 2026
 --------------------

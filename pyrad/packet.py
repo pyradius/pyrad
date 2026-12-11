@@ -851,6 +851,9 @@ class Packet(OrderedDict):
             if attrlen < 2:
                 raise PacketError('Attribute length is too small (%d)' % attrlen)
 
+            if attrlen > len(packet):
+                raise PacketError('Attribute length is too large (%d)' % attrlen)
+
             value = packet[2:attrlen]
             if key == 26:
                 for (key, value) in self._PktDecodeVendorAttribute(value):
