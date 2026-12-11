@@ -505,7 +505,7 @@ class PacketTests(unittest.TestCase):
 
     def testDecodePacketWithSplitTlvAttribute(self):
         self.packet.DecodePacket(
-            b'\x01\x02\x00\x251234567890123456\x04\x09\x01\x07value\x04\x09\x02\x06\x00\x00\x00\x09')
+            b'\x01\x02\x00\x251234567890123456\x04\x09\x01\x07value\x04\x08\x02\x06\x00\x00\x00\x09')
         self.assertEqual(self.packet[4], {1: [b'value'], 2: [b'\x00\x00\x00\x09']})
 
     def testDecodePacketWithMultiValuedAttribute(self):
@@ -601,6 +601,11 @@ class MalformedAttributeDecodeTests(unittest.TestCase):
     def testVendorTlvAttributeWithZeroLength(self):
         self.assertRaises(packet.PacketError, self.packet.DecodePacket,
                           self._raw(b'\x1a\x0c\x00\x00\x00\x10\x03\x06\x01\x00zz'))
+
+    def testAttributeLongerThanThePacket(self):
+        # the Length field says 10 octets, but only 7 are left in the packet
+        self.assertRaises(packet.PacketError, self.packet.DecodePacket,
+                          self._raw(b'\x01\x0aabcde'))
 
     def testIntegerAttributeWithWrongLength(self):
         # the raw value is kept, only decoding it raises a ValueError (#13)
